@@ -30,22 +30,22 @@ function setupChart() {
 
   // ===================
   // This code handles the Y-axis label indentation
-  // This already matches your request.
+  // We are now using 6 spaces for a more obvious indent
   const yAxisCategories = rawCategories.map((cat) => {
     if (groupHeaders.includes(cat)) {
       return cat; // It's a swimlane, no indent
     }
-    return "   " + cat; // It's a task, add 3 spaces for indentation
+    return "      " + cat; // It's a task, add 6 spaces for indentation
   });
   // ===================
 
   // ==========================================================
-  // NEW LOGIC FOR SWIMLANE BACKGROUNDS
-  // This creates an array of colors that covers entire swimlanes
+  // LOGIC FOR SWIMLANE BACKGROUNDS
   // ==========================================================
-  const swimlaneColors = ["#F3F4F6", "#FFFFFF"]; // Alternating light gray and white
+  // Using White and a visible Gray
+  const swimlaneColors = ["#FFFFFF", "#E5E7EB"]; // Alternating White and Light Gray
   let currentColorIndex = -1;
-  let lastColor = swimlaneColors[1]; // Start with white
+  let lastColor = swimlaneColors[1];
 
   const gridRowColors = yAxisCategories.map((cat) => {
     const categoryName = cat.trim();
@@ -57,43 +57,46 @@ function setupChart() {
     // Return the current swimlane's color (either for the header or its tasks)
     return lastColor;
   });
-  // =================== END NEW LOGIC ========================
+  // =================== END LOGIC ========================
 
   const series = [
     // 0. PLANNING (Blue)
     {
       name: "Planning",
       data: [
-        // We use the *indented* task names here to match the y-axis
-        { x: "   Project Assessment", y: [1, 3] },
-        { x: "   Feasibility Check", y: [2, 4] },
+        // UPDATED with 6-space indent
+        { x: "      Project Assessment", y: [1, 3] },
+        { x: "      Feasibility Check", y: [2, 4] },
       ],
     },
     // 1. DESIGN (Ochre)
     {
       name: "Design",
       data: [
-        { x: "   Wireframe", y: [3, 5] },
-        { x: "   Mock-up + Review", y: [4, 6] },
+        // UPDATED with 6-space indent
+        { x: "      Wireframe", y: [3, 5] },
+        { x: "      Mock-up + Review", y: [4, 6] },
       ],
     },
     // 2. DEVELOPMENT (Orange)
     {
       name: "Development",
       data: [
-        { x: "   Technical Stack Research", y: [4, 7] },
-        { x: "   Pages Development", y: [5, 7] },
-        { x: "   Login/Signup Feature", y: [6, 9] },
-        { x: "   Combining Pages & Login", y: [4, 9] },
+        // UPDATED with 6-space indent
+        { x: "      Technical Stack Research", y: [4, 7] },
+        { x: "      Pages Development", y: [5, 7] },
+        { x: "      Login/Signup Feature", y: [6, 9] },
+        { x: "      Combining Pages & Login", y: [4, 9] },
       ],
     },
     // 3. LAUNCH (Green)
     {
       name: "Launch",
       data: [
-        { x: "   Review + Refine", y: [7, 8] },
-        { x: "   Packaging Source File", y: [7, 9] },
-        { x: "   Lauch App", y: [8, 9] },
+        // UPDATED with 6-space indent
+        { x: "      Review + Refine", y: [7, 8] },
+        { x: "      Packaging Source File", y: [7, 9] },
+        { x: "      Lauch App", y: [8, 9] },
       ],
     },
   ];
@@ -132,17 +135,16 @@ function setupChart() {
     // Y-AXIS (THE CATEGORICAL AXIS)
     //----------------------------------------------------------------
     yaxis: {
-      // Use our indented list
+      // Use our 6-space indented list
       categories: yAxisCategories,
       labels: {
         style: {
-          // This logic handles the bolding/regular font
-          // It already matches your request.
           colors: yAxisCategories.map((cat) => {
             return groupHeaders.includes(cat.trim()) ? "#000" : "#333";
           }),
+          // UPDATED to 700 for "bolder"
           fontWeight: yAxisCategories.map((cat) => {
-            return groupHeaders.includes(cat.trim()) ? 600 : 400; // 600=Bold, 400=Regular
+            return groupHeaders.includes(cat.trim()) ? 700 : 400; // 700=Bold, 400=Regular
           }),
           fontSize: "13px",
         },
@@ -184,7 +186,7 @@ function setupChart() {
     //----------------------------------------------------------------
     grid: {
       row: {
-        // We use our new dynamically generated color array
+        // Use our new dynamically generated color array
         colors: gridRowColors,
       },
       xaxis: {
