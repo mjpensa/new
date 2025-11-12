@@ -12,7 +12,8 @@ function setupChart() {
   const groupHeaders = ['PLANNING', 'DESIGN', 'DEVELOPMENT', 'LAUNCH'];
   
   // This is the full list of Y-axis labels, including group headers
-  const yAxisCategories = [
+  // This is the "x" axis in the data, as it's the categorical axis
+  const xAxisCategories = [
     'PLANNING',
     'Project Assessment',
     'Feasibility Check',
@@ -36,36 +37,38 @@ function setupChart() {
     {
       name: 'Planning',
       data: [
-        // y: 'Task Name', x: [Start Week, End Week + 1]
-        { y: 'Project Assessment', x: [1, 3] }, // Spans W1, W2
-        { y: 'Feasibility Check', x: [2, 4] }  // Spans W2, W3
+        // THE FIX:
+        // x: 'Task Name' (Category)
+        // y: [Start Week, End Week + 1] (Value Range)
+        { x: 'Project Assessment', y: [1, 3] }, // Spans W1, W2
+        { x: 'Feasibility Check', y: [2, 4] }  // Spans W2, W3
       ]
     },
     // 1. DESIGN (Ochre)
     {
       name: 'Design',
       data: [
-        { y: 'Wireframe', x: [3, 5] },         // Spans W3, W4
-        { y: 'Mock-up + Review', x: [4, 6] } // Spans W4, W5
+        { x: 'Wireframe', y: [3, 5] },         // Spans W3, W4
+        { x: 'Mock-up + Review', y: [4, 6] } // Spans W4, W5
       ]
     },
     // 2. DEVELOPMENT (Orange)
     {
       name: 'Development',
       data: [
-        { y: 'Technical Stack Research', x: [4, 7] }, // W4, W5, W6
-        { y: 'Pages Development', x: [5, 7] },      // W5, W6
-        { y: 'Login/Signup Feature', x: [6, 9] },  // W6, W7, W8
-        { y: 'Combining Pages & Login', x: [4, 9] } // W4 -> W8
+        { x: 'Technical Stack Research', y: [4, 7] }, // W4, W5, W6
+        { x: 'Pages Development', y: [5, 7] },      // W5, W6
+        { x: 'Login/Signup Feature', y: [6, 9] },  // W6, W7, W8
+        { x: 'Combining Pages & Login', y: [4, 9] } // W4 -> W8
       ]
     },
     // 3. LAUNCH (Green)
     {
       name: 'Launch',
       data: [
-        { y: 'Review + Refine', x: [7, 8] },        // W7
-        { y: 'Packaging Source File', x: [7, 9] }, // W7, W8
-        { y: 'Lauch App', x: [8, 9] }           // W8
+        { x: 'Review + Refine', y: [7, 8] },        // W7
+        { x: 'Packaging Source File', y: [7, 9] }, // W7, W8
+        { x: 'Lauch App', y: [8, 9] }           // W8
       ]
     }
   ];
@@ -103,18 +106,16 @@ function setupChart() {
       }
     },
     //----------------------------------------------------------------
-    // Y-AXIS (THE HARD PART)
+    // Y-AXIS (THE CATEGORICAL AXIS, "x" in data)
     //----------------------------------------------------------------
     yaxis: {
-      // Use our full list of categories (tasks + headers)
-      categories: yAxisCategories,
       labels: {
         style: {
           // This function makes the group headers bold and dark
-          colors: yAxisCategories.map(cat => {
+          colors: xAxisCategories.map(cat => {
             return groupHeaders.includes(cat) ? '#000' : '#333';
           }),
-          fontWeight: yAxisCategories.map(cat => {
+          fontWeight: xAxisCategories.map(cat => {
             return groupHeaders.includes(cat) ? 600 : 400;
           }),
           fontSize: '13px'
@@ -127,9 +128,11 @@ function setupChart() {
       }
     },
     //----------------------------------------------------------------
-    // X-AXIS (THE "W1, W2..." AXIS)
+    // X-AXIS (THE NUMERIC AXIS, "y" in data)
     //----------------------------------------------------------------
     xaxis: {
+      // Use our full list of categories (tasks + headers)
+      categories: xAxisCategories,
       type: 'numeric',
       // We set 8 ticks, from 1 to 8.
       min: 1,
@@ -162,7 +165,7 @@ function setupChart() {
     grid: {
       // This function colors the background for our group headers
       row: {
-        colors: yAxisCategories.map(cat => {
+        colors: xAxisCategories.map(cat => {
           return groupHeaders.includes(cat) ? '#E5E7EB' : 'transparent';
         })
       },
@@ -191,8 +194,8 @@ function setupChart() {
       x: {
         // Formats the tooltip to show W(start) to W(end)
         formatter: (val, { w, dataPointIndex, seriesIndex }) => {
-          const start = w.config.series[seriesIndex].data[dataPointIndex].x[0];
-          const end = w.config.series[seriesIndex].data[dataPointIndex].x[1] - 1;
+          const start = w.config.series[seriesIndex].data[dataPointIndex].y[0];
+          const end = w.config.series[seriesIndex].data[dataPointIndex].y[1] - 1;
           if (start === end) {
             return `Week ${start}`;
           }
