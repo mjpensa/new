@@ -4,12 +4,12 @@ import ApexCharts from "apexcharts";
 // 2. This function contains all your chart code
 function setupChart() {
   //==================================================================
-  // DATA & CONFIGURATION FOR "gantt template.png"
+  // DATA & CONFIGURATION
   //==================================================================
 
   const groupHeaders = ["PLANNING", "DESIGN", "DEVELOPMENT", "LAUNCH"];
 
-  // This is the raw list of labels
+  // This is the raw list of labels. We will use this directly.
   const rawCategories = [
     "PLANNING",
     "Project Assessment",
@@ -29,74 +29,48 @@ function setupChart() {
   ];
 
   // ===================
-  // This code handles the Y-axis label indentation
-  // We are now using 6 spaces for a more obvious indent
-  const yAxisCategories = rawCategories.map((cat) => {
-    if (groupHeaders.includes(cat)) {
-      return cat; // It's a swimlane, no indent
-    }
-    return "      " + cat; // It's a task, add 6 spaces for indentation
-  });
+  // We pre-calculate row colors. We know this part works.
   // ===================
-
-  // ==========================================================
-  // LOGIC FOR SWIMLANE BACKGROUNDS
-  // ==========================================================
-  // Using White and a visible Gray
-  const swimlaneColors = ["#FFFFFF", "#E5E7EB"]; // Alternating White and Light Gray
-  let currentColorIndex = -1;
-  let lastColor = swimlaneColors[1];
-
-  const gridRowColors = yAxisCategories.map((cat) => {
-    const categoryName = cat.trim();
-    if (groupHeaders.includes(categoryName)) {
-      // This is a new swimlane header, swap to the next color
-      currentColorIndex = (currentColorIndex + 1) % swimlaneColors.length;
-      lastColor = swimlaneColors[currentColorIndex];
-    }
-    // Return the current swimlane's color (either for the header or its tasks)
-    return lastColor;
+  const rowColors = rawCategories.map((cat) => {
+    return groupHeaders.includes(cat) ? "#E5E7EB" : "transparent";
   });
-  // =================== END LOGIC ========================
 
   const series = [
+    // We use the CLEAN, original names in the series data.
+
     // 0. PLANNING (Blue)
     {
       name: "Planning",
       data: [
-        // UPDATED with 6-space indent
-        { x: "      Project Assessment", y: [1, 3] },
-        { x: "      Feasibility Check", y: [2, 4] },
+        { x: "Project Assessment", y: [1, 3] },
+        { x: "Feasibility Check", y: [2, 4] },
       ],
     },
     // 1. DESIGN (Ochre)
     {
       name: "Design",
       data: [
-        // UPDATED with 6-space indent
-        { x: "      Wireframe", y: [3, 5] },
-        { x: "      Mock-up + Review", y: [4, 6] },
+        { x: "Wireframe", y: [3, 5] },
+        { x: "Mock-up + Review", y: [4, 6] },
       ],
     },
     // 2. DEVELOPMENT (Orange)
     {
       name: "Development",
       data: [
-        // UPDATED with 6-space indent
-        { x: "      Technical Stack Research", y: [4, 7] },
-        { x: "      Pages Development", y: [5, 7] },
-        { x: "      Login/Signup Feature", y: [6, 9] },
-        { x: "      Combining Pages & Login", y: [4, 9] },
+        { x: "Technical Stack Research", y: [4, 7] },
+        { x: "Pages Development", y: [5, 7] },
+        { x: "Login/Signup Feature", y: [6, 9] },
+        { x: "Combining Pages & Login", y: [4, 9] },
       ],
     },
     // 3. LAUNCH (Green)
     {
       name: "Launch",
       data: [
-        // UPDATED with 6-space indent
-        { x: "      Review + Refine", y: [7, 8] },
-        { x: "      Packaging Source File", y: [7, 9] },
-        { x: "      Lauch App", y: [8, 9] },
+        { x: "Review + Refine", y: [7, 8] },
+        { x: "Packaging Source File", y: [7, 9] },
+        { x: "Lauch App", y: [8, 9] },
       ],
     },
   ];
@@ -135,22 +109,39 @@ function setupChart() {
     // Y-AXIS (THE CATEGORICAL AXIS)
     //----------------------------------------------------------------
     yaxis: {
-      // Use our 6-space indented list
-      categories: yAxisCategories,
+      // Use the clean, original categories
+      categories: rawCategories,
       labels: {
-        style: {
-          colors: yAxisCategories.map((cat) => {
-            return groupHeaders.includes(cat.trim()) ? "#000" : "#333";
-          }),
-          // UPDATED to 700 for "bolder"
-          fontWeight: yAxisCategories.map((cat) => {
-            return groupHeaders.includes(cat.trim()) ? 700 : 400; // 700=Bold, 400=Regular
-          }),
-          fontSize: "13px",
+        // ===================
+        // THE CRITICAL FIX:
+        // We MUST tell ApexCharts to render the HTML we return
+        // from the formatter.
+        // ===================
+        useHtml: true,
+
+        // ===================
+        // This formatter returns a string of HTML.
+        // Because useHtml is true, the chart will render it.
+        // ===================
+        formatter: (value) => {
+          // Guard clause for safety
+          if (typeof value !== "string") {
+            return "";
+          }
+
+          if (groupHeaders.includes(value)) {
+            // This is a swimlane header. Make it bold.
+            return `<div style="font-weight: 600; font-size: 13px; color: #000; text-align: left; padding: 0 5px;">${value}</div>`;
+          } else {
+            // This is a task. Indent it with padding.
+            return `<div style="padding-left: 20px; font-size: 13px; color: #333; text-align: left; padding: 0 5px;">${value}</div>`;
+          }
         },
         align: "left",
         minWidth: 200,
         maxWidth: 200,
+        // We MUST remove the style object, as it conflicts
+        // with the 'useHtml: true' formatter.
       },
     },
     //----------------------------------------------------------------
@@ -186,8 +177,8 @@ function setupChart() {
     //----------------------------------------------------------------
     grid: {
       row: {
-        // Use our new dynamically generated color array
-        colors: gridRowColors,
+        // Assign our pre-calculated row colors
+        colors: rowColors,
       },
       xaxis: {
         lines: {
@@ -201,7 +192,9 @@ function setupChart() {
       },
       padding: {
         top: 0,
-        left: 20,
+        // We set left padding to 0 and control the label
+        // position entirely with the minWidth/maxWidth on the yaxis.
+        left: 0,
       },
     },
     legend: {
@@ -209,10 +202,22 @@ function setupChart() {
     },
     tooltip: {
       x: {
-        formatter: (val, { w, dataPointIndex, seriesIndex }) => {
+        formatter: (val, opts = {}) => {
+          const { w, dataPointIndex, seriesIndex } = opts;
+
+          // Guard clause to prevent crash
+          if (
+            w === undefined ||
+            dataPointIndex === undefined ||
+            seriesIndex === undefined
+          ) {
+            return val;
+          }
+
           const start = w.config.series[seriesIndex].data[dataPointIndex].y[0];
           const end =
             w.config.series[seriesIndex].data[dataPointIndex].y[1] - 1;
+
           if (start === end) {
             return `Week ${start}`;
           }
@@ -221,7 +226,12 @@ function setupChart() {
       },
       y: {
         title: {
-          formatter: () => "",
+          formatter: (seriesName, opts) => {
+            // Get the clean category name from the main y-axis config
+            const categoryName =
+              opts.w.config.yaxis[0].categories[opts.dataPointIndex];
+            return categoryName + ":"; // e.g., "Project Assessment:"
+          },
         },
       },
     },
