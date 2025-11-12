@@ -10,7 +10,8 @@ function setupChart() {
 
   const groupHeaders = ['PLANNING', 'DESIGN', 'DEVELOPMENT', 'LAUNCH'];
   
-  const xAxisCategories = [
+  // This is the raw list of labels
+  const rawCategories = [
     'PLANNING',
     'Project Assessment',
     'Feasibility Check',
@@ -28,40 +29,53 @@ function setupChart() {
     'Lauch App' // Typo from image, "Lauch"
   ];
 
+  // ===================
+  // NEW CODE (THE FIX)
+  // We create a new array with spaces prepended to task names
+  // This creates the visual indentation
+  const yAxisCategories = rawCategories.map(cat => {
+    if (groupHeaders.includes(cat)) {
+      return cat; // It's a swimlane, no indent
+    }
+    return '   ' + cat; // It's a task, add 3 spaces for indentation
+  });
+  // ===================
+
   const series = [
     // 0. PLANNING (Blue)
     {
       name: 'Planning',
       data: [
-        { x: 'Project Assessment', y: [1, 3] }, 
-        { x: 'Feasibility Check', y: [2, 4] } 
+        // We use the *indented* task names here to match the y-axis
+        { x: '   Project Assessment', y: [1, 3] }, 
+        { x: '   Feasibility Check', y: [2, 4] } 
       ]
     },
     // 1. DESIGN (Ochre)
     {
       name: 'Design',
       data: [
-        { x: 'Wireframe', y: [3, 5] }, 
-        { x: 'Mock-up + Review', y: [4, 6] } 
+        { x: '   Wireframe', y: [3, 5] }, 
+        { x: '   Mock-up + Review', y: [4, 6] } 
       ]
     },
     // 2. DEVELOPMENT (Orange)
     {
       name: 'Development',
       data: [
-        { x: 'Technical Stack Research', y: [4, 7] },
-        { x: 'Pages Development', y: [5, 7] }, 
-        { x: 'Login/Signup Feature', y: [6, 9] }, 
-        { x: 'Combining Pages & Login', y: [4, 9] } 
+        { x: '   Technical Stack Research', y: [4, 7] },
+        { x: '   Pages Development', y: [5, 7] }, 
+        { x: '   Login/Signup Feature', y: [6, 9] }, 
+        { x: '   Combining Pages & Login', y: [4, 9] } 
       ]
     },
     // 3. LAUNCH (Green)
     {
       name: 'Launch',
       data: [
-        { x: 'Review + Refine', y: [7, 8] }, 
-        { x: 'Packaging Source File', y: [7, 9] }, 
-        { x: 'Lauch App', y: [8, 9] } 
+        { x: '   Review + Refine', y: [7, 8] }, 
+        { x: '   Packaging Source File', y: [7, 9] }, 
+        { x: '   Lauch App', y: [8, 9] } 
       ]
     }
   ];
@@ -100,14 +114,17 @@ function setupChart() {
     // Y-AXIS (THE CATEGORICAL AXIS)
     //----------------------------------------------------------------
     yaxis: {
-      categories: xAxisCategories, // <-- I made a mistake here, this should be 'categories' on yaxis
+      // Use our new indented list
+      categories: yAxisCategories, 
       labels: {
         style: {
-          colors: xAxisCategories.map(cat => {
-            return groupHeaders.includes(cat) ? '#000' : '#333';
+          // We use .trim() to check the *original* name
+          colors: yAxisCategories.map(cat => {
+            return groupHeaders.includes(cat.trim()) ? '#000' : '#333';
           }),
-          fontWeight: xAxisCategories.map(cat => {
-            return groupHeaders.includes(cat) ? 600 : 400;
+          // We use .trim() to check for bolding
+          fontWeight: yAxisCategories.map(cat => {
+            return groupHeaders.includes(cat.trim()) ? 600 : 400; // 600=Bold, 400=Regular
           }),
           fontSize: '13px'
         },
@@ -120,11 +137,7 @@ function setupChart() {
     // X-AXIS (THE NUMERIC AXIS)
     //----------------------------------------------------------------
     xaxis: {
-      // categories: xAxisCategories, // <-- This was the error I just fixed, it doesn't belong here
-      
-      // THIS IS THE FIX:
       position: 'top', 
-
       type: 'numeric',
       min: 1,
       max: 9, 
@@ -153,8 +166,9 @@ function setupChart() {
     //----------------------------------------------------------------
     grid: {
       row: {
-        colors: xAxisCategories.map(cat => {
-          return groupHeaders.includes(cat) ? '#E5E7EB' : 'transparent';
+        // We use .trim() to find the swimlanes for background color
+        colors: yAxisCategories.map(cat => {
+          return groupHeaders.includes(cat.trim()) ? '#E5E7EB' : 'transparent';
         })
       },
       xaxis: {
@@ -168,7 +182,7 @@ function setupChart() {
         }
       },
       padding: {
-        top: 0, // Reset padding after moving axis
+        top: 0, 
         left: 20 
       }
     },
