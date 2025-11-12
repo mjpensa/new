@@ -1,83 +1,101 @@
 // 1. Import ApexCharts
-import ApexCharts from 'apexcharts';
+import ApexCharts from "apexcharts";
 
 // 2. This function contains all your chart code
 function setupChart() {
-  
   //==================================================================
   // DATA & CONFIGURATION FOR "gantt template.png"
   //==================================================================
 
-  const groupHeaders = ['PLANNING', 'DESIGN', 'DEVELOPMENT', 'LAUNCH'];
-  
+  const groupHeaders = ["PLANNING", "DESIGN", "DEVELOPMENT", "LAUNCH"];
+
   // This is the raw list of labels
   const rawCategories = [
-    'PLANNING',
-    'Project Assessment',
-    'Feasibility Check',
-    'DESIGN',
-    'Wireframe',
-    'Mock-up + Review',
-    'DEVELOPMENT',
-    'Technical Stack Research',
-    'Pages Development',
-    'Login/Signup Feature',
-    'Combining Pages & Login',
-    'LAUNCH',
-    'Review + Refine',
-    'Packaging Source File',
-    'Lauch App' // Typo from image, "Lauch"
+    "PLANNING",
+    "Project Assessment",
+    "Feasibility Check",
+    "DESIGN",
+    "Wireframe",
+    "Mock-up + Review",
+    "DEVELOPMENT",
+    "Technical Stack Research",
+    "Pages Development",
+    "Login/Signup Feature",
+    "Combining Pages & Login",
+    "LAUNCH",
+    "Review + Refine",
+    "Packaging Source File",
+    "Lauch App", // Typo from image, "Lauch"
   ];
 
   // ===================
-  // NEW CODE (THE FIX)
-  // We create a new array with spaces prepended to task names
-  // This creates the visual indentation
-  const yAxisCategories = rawCategories.map(cat => {
+  // This code handles the Y-axis label indentation
+  // This already matches your request.
+  const yAxisCategories = rawCategories.map((cat) => {
     if (groupHeaders.includes(cat)) {
       return cat; // It's a swimlane, no indent
     }
-    return '   ' + cat; // It's a task, add 3 spaces for indentation
+    return "   " + cat; // It's a task, add 3 spaces for indentation
   });
   // ===================
+
+  // ==========================================================
+  // NEW LOGIC FOR SWIMLANE BACKGROUNDS
+  // This creates an array of colors that covers entire swimlanes
+  // ==========================================================
+  const swimlaneColors = ["#F3F4F6", "#FFFFFF"]; // Alternating light gray and white
+  let currentColorIndex = -1;
+  let lastColor = swimlaneColors[1]; // Start with white
+
+  const gridRowColors = yAxisCategories.map((cat) => {
+    const categoryName = cat.trim();
+    if (groupHeaders.includes(categoryName)) {
+      // This is a new swimlane header, swap to the next color
+      currentColorIndex = (currentColorIndex + 1) % swimlaneColors.length;
+      lastColor = swimlaneColors[currentColorIndex];
+    }
+    // Return the current swimlane's color (either for the header or its tasks)
+    return lastColor;
+  });
+  // =================== END NEW LOGIC ========================
 
   const series = [
     // 0. PLANNING (Blue)
     {
-      name: 'Planning',
+      name: "Planning",
       data: [
         // We use the *indented* task names here to match the y-axis
-        { x: '   Project Assessment', y: [1, 3] }, 
-        { x: '   Feasibility Check', y: [2, 4] } 
-      ]
+        { x: "   Project Assessment", y: [1, 3] },
+        { x: "   Feasibility Check", y: [2, 4] },
+      ],
     },
     // 1. DESIGN (Ochre)
     {
-      name: 'Design',
+      name: "Design",
       data: [
-        { x: '   Wireframe', y: [3, 5] }, 
-        { x: '   Mock-up + Review', y: [4, 6] } 
-      ]
+        { x: "   Wireframe", y: [3, 5] },
+        { x: "   Mock-up + Review", y: [4, 6] },
+      ],
     },
     // 2. DEVELOPMENT (Orange)
     {
-      name: 'Development',
+      name: "Development",
       data: [
-        { x: '   Technical Stack Research', y: [4, 7] },
-        { x: '   Pages Development', y: [5, 7] }, 
-        { x: '   Login/Signup Feature', y: [6, 9] }, 
-        { x: '   Combining Pages & Login', y: [4, 9] } 
-      ]
+        { x: "   Technical Stack Research", y: [4, 7] },
+        { x: "   Pages Development", y: [5, 7] },
+        { x: "   Login/Signup Feature", y: [6, 9] },
+        { x: "   Combining Pages & Login", y: [4, 9] },
+      ],
     },
     // 3. LAUNCH (Green)
     {
-      name: 'Launch',
+      name: "Launch",
       data: [
-        { x: '   Review + Refine', y: [7, 8] }, 
-        { x: '   Packaging Source File', y: [7, 9] }, 
-        { x: '   Lauch App', y: [8, 9] } 
-      ]
-    }
+        { x: "   Review + Refine", y: [7, 8] },
+        { x: "   Packaging Source File", y: [7, 9] },
+        { x: "   Lauch App", y: [8, 9] },
+      ],
+    },
   ];
 
   //==================================================================
@@ -86,79 +104,79 @@ function setupChart() {
   const options = {
     series: series,
     chart: {
-      type: 'rangeBar',
+      type: "rangeBar",
       height: 600,
       fontFamily: "'Inter', sans-serif",
       toolbar: {
-        show: false
-      }
+        show: false,
+      },
     },
     title: {
-      text: 'Gantt Chart for App',
-      align: 'center',
+      text: "Gantt Chart for App",
+      align: "center",
       style: {
-        fontSize: '20px',
+        fontSize: "20px",
         fontWeight: 600,
-        color: '#333'
-      }
+        color: "#333",
+      },
     },
-    colors: ['#008FFB', '#FEB019', '#FF4560', '#00E396'],
+    colors: ["#008FFB", "#FEB019", "#FF4560", "#00E396"],
     plotOptions: {
       bar: {
         horizontal: true,
-        borderRadius: 0, 
-        barHeight: '70%', 
-      }
+        borderRadius: 0,
+        barHeight: "70%",
+      },
     },
     //----------------------------------------------------------------
     // Y-AXIS (THE CATEGORICAL AXIS)
     //----------------------------------------------------------------
     yaxis: {
-      // Use our new indented list
-      categories: yAxisCategories, 
+      // Use our indented list
+      categories: yAxisCategories,
       labels: {
         style: {
-          // We use .trim() to check the *original* name
-          colors: yAxisCategories.map(cat => {
-            return groupHeaders.includes(cat.trim()) ? '#000' : '#333';
+          // This logic handles the bolding/regular font
+          // It already matches your request.
+          colors: yAxisCategories.map((cat) => {
+            return groupHeaders.includes(cat.trim()) ? "#000" : "#333";
           }),
-          // We use .trim() to check for bolding
-          fontWeight: yAxisCategories.map(cat => {
+          fontWeight: yAxisCategories.map((cat) => {
             return groupHeaders.includes(cat.trim()) ? 600 : 400; // 600=Bold, 400=Regular
           }),
-          fontSize: '13px'
+          fontSize: "13px",
         },
-        align: 'left',
-        minWidth: 200, 
-        maxWidth: 200
-      }
+        align: "left",
+        minWidth: 200,
+        maxWidth: 200,
+      },
     },
     //----------------------------------------------------------------
     // X-AXIS (THE NUMERIC AXIS)
     //----------------------------------------------------------------
     xaxis: {
-      position: 'top', 
-      type: 'numeric',
+      position: "top",
+      type: "numeric",
       min: 1,
-      max: 9, 
+      max: 9,
       tickAmount: 8,
       labels: {
         formatter: (value) => {
           if (value % 1 === 0) {
-            return 'W' + value;
+            return "W" + value;
           }
-          return '';
+          return "";
         },
         style: {
-          fontSize: '12px',
+          fontSize: "12px",
           fontWeight: 500,
-        }
+        },
       },
       axisBorder: {
-        show: false 
+        show: false,
       },
       axisTicks: {
-        show: false 
+        show: false,
       },
     },
     //----------------------------------------------------------------
@@ -166,46 +184,45 @@ function setupChart() {
     //----------------------------------------------------------------
     grid: {
       row: {
-        // We use .trim() to find the swimlanes for background color
-        colors: yAxisCategories.map(cat => {
-          return groupHeaders.includes(cat.trim()) ? '#E5E7EB' : 'transparent';
-        })
+        // We use our new dynamically generated color array
+        colors: gridRowColors,
       },
       xaxis: {
         lines: {
-          show: true
-        }
+          show: true,
+        },
       },
       yaxis: {
         lines: {
-          show: false
-        }
+          show: false,
+        },
       },
       padding: {
-        top: 0, 
-        left: 20 
-      }
+        top: 0,
+        left: 20,
+      },
     },
     legend: {
-      show: false
+      show: false,
     },
     tooltip: {
       x: {
         formatter: (val, { w, dataPointIndex, seriesIndex }) => {
           const start = w.config.series[seriesIndex].data[dataPointIndex].y[0];
-          const end = w.config.series[seriesIndex].data[dataPointIndex].y[1] - 1;
+          const end =
+            w.config.series[seriesIndex].data[dataPointIndex].y[1] - 1;
           if (start === end) {
             return `Week ${start}`;
           }
           return `Week ${start} - ${end}`;
-        }
+        },
       },
       y: {
         title: {
-          formatter: () => ''
-        }
-      }
-    }
+          formatter: () => "",
+        },
+      },
+    },
   }; // End of Options
 
   //==================================================================
